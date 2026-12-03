@@ -1,5 +1,7 @@
 # Copy this file to terraform.tfvars and fill in your values.
-# terraform.tfvars is git-ignored, so your real subscription ID never gets committed.
+# terraform.tfvars is git-ignored, so your real values never get committed.
 
-subscription_id = "00000000-0000-0000-0000-000000000000"
-location        = "centralus"
+subscription_id       = "00000000-0000-0000-0000-000000000000"
+location              = "centralus"
+sql_entra_admin_login = "you@example.com"   # the account you use for `az login`
+client_ip             = "203.0.113.10"      # your public IP: (Invoke-RestMethod ifconfig.me)

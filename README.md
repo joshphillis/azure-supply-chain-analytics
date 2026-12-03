@@ -4,7 +4,7 @@ Turning maintenance and inventory data into decisions: which parts to reorder, w
 
 Built on Azure with Terraform, Azure Data Factory, Azure SQL and Power BI, using synthetic data modeled on fleet maintenance and military sustainment operations.
 
-> **Status:** in progress. Step 1 (foundation) is in place.
+> **Status:** in progress. Steps 1–2 (foundation, Azure SQL) are in place.
 
 ## Architecture
 
@@ -20,7 +20,7 @@ generate_data.py ──► Blob Storage (raw) ──► Data Factory ──► A
 | Step | What | Status |
 |---|---|---|
 | 1 | Foundation: resource group, data lake storage, Key Vault | ✅ |
-| 2 | Azure SQL (serverless, auto-pause) with staging and reporting schemas | ⬜ |
+| 2 | Azure SQL (serverless, auto-pause) with staging and reporting schemas | ✅ |
 | 3 | Data Factory pipelines: raw CSV → staging → reporting | ⬜ |
 | 4 | Analysis queries in `/sql` | ⬜ |
 | 5 | Power BI dashboard | ⬜ |
@@ -34,7 +34,7 @@ generate_data.py ──► Blob Storage (raw) ──► Data Factory ──► A
 python data/generate_data.py            # writes to data/output/ (git-ignored)
 ```
 
-## Deploy (step 1)
+## Deploy
 
 ```bash
 cd terraform
@@ -43,6 +43,10 @@ az login
 terraform init
 terraform apply
 ```
+
+Then create the database tables by running `sql/00_create_schemas.sql` against the database (VS Code's SQL Server extension or Azure Data Studio, signed in with Microsoft Entra ID).
+
+The serverless database pauses after 60 idle minutes, so the first query after a pause takes up to a minute while it wakes up.
 
 Tear down when you're done to avoid charges: `terraform destroy`.
 

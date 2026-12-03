@@ -25,3 +25,14 @@ variable "tags" {
     managed_by  = "terraform"
   }
 }
+
+variable "sql_entra_admin_login" {
+  description = "Display name for the SQL server's Entra ID admin (your own sign-in). Usually your email address."
+  type        = string
+}
+
+variable "client_ip" {
+  description = "Your public IP address, so your machine can connect to Azure SQL. Leave null to skip the rule."
+  type        = string
+  default     = null
+}
