@@ -4,7 +4,7 @@ Turning maintenance and inventory data into decisions: which parts to reorder, w
 
 Built on Azure with Terraform, Azure Data Factory, Azure SQL and Power BI, using synthetic data modeled on fleet maintenance and military sustainment operations.
 
-> **Status:** in progress. Steps 1–3 (foundation, Azure SQL, Data Factory) are in place.
+> **Status:** in progress. Steps 1–4 (foundation, Azure SQL, Data Factory, analysis views) are in place.
 
 ## Architecture
 
@@ -22,7 +22,7 @@ generate_data.py ──► Blob Storage (raw) ──► Data Factory ──► A
 | 1 | Foundation: resource group, data lake storage, Key Vault | ✅ |
 | 2 | Azure SQL (serverless, auto-pause) with staging and reporting schemas | ✅ |
 | 3 | Data Factory pipeline: raw CSV → staging → reporting | ✅ |
-| 4 | Analysis queries in `/sql` | ⬜ |
+| 4 | Analysis views in `/sql`: reorder alerts, stockout risk, vendor scorecard, maintenance backlog, monthly spend | ✅ |
 | 5 | Power BI dashboard | ⬜ |
 | 6 | Deploy/destroy scripts, cost notes, lessons learned | ⬜ |
 
@@ -57,6 +57,10 @@ python data/generate_data.py
 .\scripts\upload_data.ps1
 
 # 4. Run the pipeline: Data Factory Studio → pl_load_supply_chain → Add trigger → Trigger now
+
+# 5. Analysis views, then try the sample questions
+sqlcmd -S $server -d sqldb-supplychain --authentication-method ActiveDirectoryDefault -i sql\03_analysis_views.sql
+sqlcmd -S $server -d sqldb-supplychain --authentication-method ActiveDirectoryDefault -i sql\04_sample_questions.sql -W
 ```
 
 The serverless database pauses after 60 idle minutes, so the first query after a pause takes up to a minute while it wakes up.
