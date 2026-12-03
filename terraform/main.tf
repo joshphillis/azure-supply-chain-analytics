@@ -13,6 +13,11 @@ locals {
   name   = "${var.project}-${random_string.suffix.result}"
   # Storage account and Key Vault names allow no hyphens and have length limits.
   short  = "${var.project}${random_string.suffix.result}"
+
+  # The identity that gets admin access to Key Vault, storage and SQL.
+  # Terraform's own lookup can return the wrong ID for personal Microsoft
+  # accounts (e.g. Hotmail), so it can be set explicitly in terraform.tfvars.
+  deployer_object_id = coalesce(var.deployer_object_id, data.azurerm_client_config.current.object_id)
 }
 
 resource "azurerm_resource_group" "main" {
@@ -58,12 +63,12 @@ resource "azurerm_key_vault" "main" {
 resource "azurerm_role_assignment" "deployer_kv_admin" {
   scope                = azurerm_key_vault.main.id
   role_definition_name = "Key Vault Secrets Officer"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = local.deployer_object_id
 }
 
 # Let whoever runs Terraform upload the generated CSVs with their own sign-in.
 resource "azurerm_role_assignment" "deployer_blob_contributor" {
   scope                = azurerm_storage_account.lake.id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = local.deployer_object_id
 }

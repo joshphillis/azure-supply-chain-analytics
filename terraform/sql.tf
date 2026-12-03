@@ -23,7 +23,7 @@ resource "azurerm_mssql_server" "main" {
   # Your own Entra ID sign-in is the server admin, so you can connect without the SQL password.
   azuread_administrator {
     login_username = var.sql_entra_admin_login
-    object_id      = data.azurerm_client_config.current.object_id
+    object_id      = local.deployer_object_id
   }
 
   tags = var.tags

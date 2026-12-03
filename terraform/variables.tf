@@ -36,3 +36,9 @@ variable "client_ip" {
   type        = string
   default     = null
 }
+
+variable "deployer_object_id" {
+  description = "Your Entra ID object ID (az ad signed-in-user show --query id -o tsv). Leave null to let Terraform look it up."
+  type        = string
+  default     = null
+}
