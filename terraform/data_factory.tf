@@ -56,6 +56,7 @@ resource "azurerm_data_factory_dataset_delimited_text" "csv" {
   }
 
   column_delimiter    = ","
+  row_delimiter       = "\r\n" # generate_data.py writes Windows-style line endings on every OS
   quote_character     = "\""
   escape_character    = "\\"
   first_row_as_header = true
