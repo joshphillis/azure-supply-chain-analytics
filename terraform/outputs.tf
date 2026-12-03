@@ -21,3 +21,7 @@ output "sql_server_fqdn" {
 output "sql_database_name" {
   value = azurerm_mssql_database.main.name
 }
+
+output "data_factory_name" {
+  value = azurerm_data_factory.main.name
+}
