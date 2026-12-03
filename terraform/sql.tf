@@ -68,12 +68,12 @@ resource "azurerm_key_vault_secret" "sql_admin_password" {
   name         = "sql-admin-password"
   value        = random_password.sql_admin.result
   key_vault_id = azurerm_key_vault.main.id
-  depends_on   = [azurerm_role_assignment.deployer_kv_admin]
+  depends_on   = [azurerm_role_assignment.deployer_kv_admin, azurerm_role_assignment.terraform_kv_admin]
 }
 
 resource "azurerm_key_vault_secret" "sql_connection_string" {
   name         = "sql-connection-string"
   value        = "Server=tcp:${azurerm_mssql_server.main.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.main.name};User ID=sqladmin;Password=${random_password.sql_admin.result};Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;"
   key_vault_id = azurerm_key_vault.main.id
-  depends_on   = [azurerm_role_assignment.deployer_kv_admin]
+  depends_on   = [azurerm_role_assignment.deployer_kv_admin, azurerm_role_assignment.terraform_kv_admin]
 }

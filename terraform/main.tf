@@ -14,10 +14,13 @@ locals {
   # Storage account and Key Vault names allow no hyphens and have length limits.
   short  = "${var.project}${random_string.suffix.result}"
 
-  # The identity that gets admin access to Key Vault, storage and SQL.
-  # Terraform's own lookup can return the wrong ID for personal Microsoft
-  # accounts (e.g. Hotmail), so it can be set explicitly in terraform.tfvars.
-  deployer_object_id = coalesce(var.deployer_object_id, data.azurerm_client_config.current.object_id)
+  # Two identities can be involved:
+  #   terraform_object_id - whatever Terraform signs in as (a service principal
+  #                         if ARM_CLIENT_ID is set, otherwise your az login)
+  #   deployer_object_id  - the person who administers the stack (you)
+  # They're the same when Terraform runs under your own az login.
+  terraform_object_id = data.azurerm_client_config.current.object_id
+  deployer_object_id  = coalesce(var.deployer_object_id, local.terraform_object_id)
 }
 
 resource "azurerm_resource_group" "main" {
@@ -59,14 +62,23 @@ resource "azurerm_key_vault" "main" {
   tags                       = var.tags
 }
 
-# Let whoever runs Terraform manage secrets in the vault.
+# Let the deployer read and manage secrets in the vault.
 resource "azurerm_role_assignment" "deployer_kv_admin" {
   scope                = azurerm_key_vault.main.id
   role_definition_name = "Key Vault Secrets Officer"
   principal_id         = local.deployer_object_id
 }
 
-# Let whoever runs Terraform upload the generated CSVs with their own sign-in.
+# If Terraform runs as a different identity (e.g. a service principal), it also
+# needs to manage the secrets it creates.
+resource "azurerm_role_assignment" "terraform_kv_admin" {
+  count                = local.terraform_object_id == local.deployer_object_id ? 0 : 1
+  scope                = azurerm_key_vault.main.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = local.terraform_object_id
+}
+
+# Let the deployer upload the generated CSVs with their own sign-in.
 resource "azurerm_role_assignment" "deployer_blob_contributor" {
   scope                = azurerm_storage_account.lake.id
   role_definition_name = "Storage Blob Data Contributor"
