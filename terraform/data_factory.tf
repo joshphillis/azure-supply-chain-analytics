@@ -90,8 +90,8 @@ resource "azurerm_data_factory_pipeline" "load" {
       policy  = { timeout = "0.00:30:00", retry = 1, retryIntervalInSeconds = 60 }
       typeProperties = {
         source = {
-          type          = "DelimitedTextSource"
-          storeSettings = { type = "AzureBlobFSReadSettings", recursive = false }
+          type           = "DelimitedTextSource"
+          storeSettings  = { type = "AzureBlobFSReadSettings", recursive = false }
           formatSettings = { type = "DelimitedTextReadSettings" }
         }
         sink = {
