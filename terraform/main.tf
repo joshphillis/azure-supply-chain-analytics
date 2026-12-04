@@ -1,5 +1,6 @@
-# Step 1: foundation — resource group, data lake storage, and Key Vault.
-# Azure SQL and Data Factory come in the next steps.
+# Foundation: resource group, data lake storage, Key Vault, and the role
+# assignments for the people and identities that use them.
+# Azure SQL is in sql.tf; Data Factory is in data_factory.tf.
 
 data "azurerm_client_config" "current" {}
 
@@ -10,9 +11,9 @@ resource "random_string" "suffix" {
 }
 
 locals {
-  name   = "${var.project}-${random_string.suffix.result}"
+  name = "${var.project}-${random_string.suffix.result}"
   # Storage account and Key Vault names allow no hyphens and have length limits.
-  short  = "${var.project}${random_string.suffix.result}"
+  short = "${var.project}${random_string.suffix.result}"
 
   # Two identities can be involved:
   #   terraform_object_id - whatever Terraform signs in as (a service principal

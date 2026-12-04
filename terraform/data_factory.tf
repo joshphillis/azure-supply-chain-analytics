@@ -95,9 +95,9 @@ resource "azurerm_data_factory_pipeline" "load" {
           formatSettings = { type = "DelimitedTextReadSettings" }
         }
         sink = {
-          type           = "AzureSqlSink"
-          preCopyScript  = "TRUNCATE TABLE staging.${t}"
-          writeBehavior  = "insert"
+          type          = "AzureSqlSink"
+          preCopyScript = "TRUNCATE TABLE staging.${t}"
+          writeBehavior = "insert"
         }
         enableStaging = false
       }
